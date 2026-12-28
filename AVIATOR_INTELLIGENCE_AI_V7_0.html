@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#101827">
+<title>AVIATOR INTELLIGENCE AI V7.0</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#293a52;--txt:#edf3fb;--muted:#a9b8ca;--blue:#70b7ff;--green:#54d6a0;--amber:#f4c66a;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:900px;margin:auto;padding:16px}.hero{padding:20px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,#16263d,#101827);margin-bottom:14px}
+h1{font-size:22px;line-height:1.2;margin:0 0 6px}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 8px;color:var(--blue)}
+.sub,.muted,small{color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}.metric{background:var(--panel2);border:1px solid var(--line);padding:11px;border-radius:10px}
+.metric b{display:block;font-size:21px;margin-top:3px;font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:var(--muted)}
+label{display:block;color:var(--muted);font-size:13px;margin:8px 0 5px}input,select,textarea,button{font:inherit;border-radius:9px}
+input,select,textarea{width:100%;padding:12px;background:#0b1524;color:var(--txt);border:1px solid var(--line)}
+button{border:0;padding:11px 14px;background:#287bc0;color:white;font-weight:650;margin:7px 5px 0 0}button.secondary{background:#34465f}button.danger{background:#883d49}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.notice{padding:11px;border-radius:9px;background:#1a2b40;color:var(--muted);margin:9px 0}
+.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}.pill{display:inline-block;border:1px solid var(--line);padding:3px 8px;border-radius:99px;font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted)}
+canvas{width:100%;height:230px;background:#0b1524;border-radius:10px}.history{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:#1b2a40;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-variant-numeric:tabular-nums}
+.foot{font-size:12px;color:var(--muted);padding:12px 2px}.hidden{display:none}
+.main-estimate{border:1px solid #365779;background:linear-gradient(135deg,#172b43,#111e30);border-radius:13px;padding:18px;text-align:center;margin:10px 0}
+.main-estimate .value{font-size:38px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+.main-estimate .caption{font-size:12px;color:var(--muted)}.main-estimate .status{font-weight:750;margin-top:6px}
+</style>
+</head>
+<body><main>
+<header class="hero">
+<h1>AVIATOR INTELLIGENCE AI</h1>
+<div><b>PRIVATE EDITION • ANDROID • VERSÃO 7.0</b></div>
+<div class="sub">AVALIAÇÃO ESTATÍSTICA PROGRESSIVA</div>
+</header>
+
+<section class="card"><h2>1. Plataforma ativa</h2><div class="pill">Elephant Bet</div>
+<p class="muted">A análise principal utiliza os registos Elephant Bet. Outras plataformas existentes no ficheiro de dados são preservadas, mas não entram nos cálculos desta versão.</p></section>
+
+<section class="card"><h2>2. Registar multiplicador observado</h2>
+<label for="mult">Multiplicador (introduz depois de a ronda terminar)</label>
+<div class="row"><input id="mult" type="text" inputmode="decimal" placeholder="Ex.: 2.45"><button id="add">REGISTAR RONDA</button><button class="secondary" id="clear">LIMPAR</button></div>
+<div id="msg" class="notice" aria-live="polite">Os dados são guardados localmente neste dispositivo.</div></section>
+
+<section class="card"><h2>3. Resumo do histórico</h2><div class="grid" id="summary"></div><h3>Distribuição observada</h3><div id="distribution"></div></section>
+
+<section class="card"><h2>4. Avaliação experimental progressiva</h2>
+<p class="muted">Cada teste histórico utiliza apenas as 20 rondas imediatamente anteriores à ronda testada. Comparamos a mediana, a média e o último resultado anterior com o resultado real. A ronda testada nunca participa no cálculo da sua própria estimativa.</p>
+<div class="grid" id="evaluation"></div><div id="evalNote" class="notice"></div>
+<h3>Resultados dos testes históricos (últimos 20)</h3>
+<div style="overflow-x:auto"><table><thead><tr><th>Ronda</th><th>Mediana anterior</th><th>Média anterior</th><th>Última anterior</th><th>Real</th><th>Erro mediana</th><th>Dentro P25–P75?</th></tr></thead><tbody id="tests"></tbody></table></div>
+<p class="foot">Esta avaliação é retrospectiva e cronológica. Os resultados descrevem o histórico disponível e não garantem desempenho futuro.</p></section>
+
+<section class="card"><h2>5. Estimativa experimental — próxima ronda</h2>
+<p class="muted">A estimativa principal é a mediana das últimas 20 rondas. O estado indica apenas a dispersão observada nessa janela.</p>
+<div id="nextEstimate"></div><div id="riskNote" class="notice">São necessárias pelo menos 20 rondas.</div>
+<p class="foot">Dispersão relativa = (P75 − P25) ÷ mediana. Até 0,50: estável; acima de 0,50 até 1,00: incerta; acima de 1,00: elevada. Estes rótulos não são probabilidades nem sinais de aposta.</p></section>
+
+<section class="card"><h2>6. Acompanhamento das estimativas guardadas</h2>
+<p class="muted">A estimativa é congelada antes de registares a ronda seguinte. Quando introduzes o resultado real, a aplicação compara-o com essa estimativa e guarda o erro. As rondas históricas antigas não recebem estimativas inventadas.</p>
+<div class="grid" id="predictionSummary"></div>
+<h3>Últimas estimativas avaliadas</h3>
+<div style="overflow-x:auto"><table><thead><tr><th>Data da estimativa</th><th>Estimativa</th><th>Resultado real</th><th>Erro absoluto</th><th>Estado na altura</th></tr></thead><tbody id="predictionRows"></tbody></table></div>
+<div id="pendingNote" class="notice"></div></section>
+
+<section class="card"><h2>7. Gráfico do histórico</h2><canvas id="chart" width="900" height="260" aria-label="Gráfico dos multiplicadores registados"></canvas><div class="muted" id="chartNote"></div></section>
+<section class="card"><h2>8. Histórico recente</h2><div id="history" class="history"></div><button class="danger" id="undo">ANULAR ÚLTIMA RONDA</button></section>
+
+<section class="card"><h2>9. Cópia de segurança e recuperação</h2>
+<div class="row"><button id="prepare">PREPARAR CÓPIA</button><button class="secondary" id="copy">COPIAR DADOS</button></div>
+<label for="backup">Texto da cópia JSON</label><textarea id="backup" rows="10" spellcheck="false"></textarea>
+<div class="row"><button id="importText">IMPORTAR TEXTO JSON</button><button class="secondary" id="choose">ESCOLHER FICHEIRO JSON</button><input id="file" type="file" accept=".json,application/json" class="hidden"></div>
+<div class="muted" id="backupMsg" aria-live="polite"></div></section>
+
+<section class="card"><h2>10. Limites e segurança</h2>
+<p class="bad"><b>NÃO APOSTAR COM BASE NESTE PAINEL.</b></p>
+<p>Esta aplicação analisa resultados introduzidos manualmente. Não acede aos dados internos da Elephant Bet, não descobre o algoritmo e não garante previsões ou ganhos. A estimativa é experimental e deve ser avaliada pelos erros registados ao longo do tempo.</p>
+<p class="muted">Ainda não existe captura automática, OCR, janela flutuante ou aposta automática. Os dados ficam no armazenamento local deste navegador/ambiente. Guarda cópias JSON regularmente.</p></section>
+<div class="foot">AVIATOR INTELLIGENCE AI • V7.0 • Análise estatística experimental, sem sinais de aposta.</div>
+</main>
+
+<script>
+(()=>{'use strict';
+const KEY='aviator_intelligence_v70';
+const OLD_KEY='aviator_intelligence_v63';
+const LEGACY=['aviator_intelligence_v66','aviator_intelligence_v65','aviator_intelligence_v64','aviator_rounds'];
+let db={elephant:[],bantu:[]},predictions=[],pending=null,storageReady=true,migrated=false;
+const $=id=>document.getElementById(id);
+
+function parseMultiplier(value){
+ let n;
+ if(typeof value==='number') n=value;
+ else if(typeof value==='string'){const t=value.trim().replace(',','.');if(!/^\d+(?:\.\d+)?$/.test(t))return null;n=Number(t)}
+ else return null;
+ if(!Number.isFinite(n)||n<1||n>1000000)return null;
+ return Math.round(n*100)/100;
+}
+function norm(a){if(!Array.isArray(a))return[];return a.map(parseMultiplier).filter(x=>x!==null)}
+function cleanPlatforms(o){
+ if(Array.isArray(o))return{elephant:norm(o),bantu:[]};
+ const source=o&&o.platforms&&typeof o.platforms==='object'?o.platforms:o;
+ if(source&&typeof source==='object'&&(Array.isArray(source.elephant)||Array.isArray(source.bantu))){
+  const out={};
+  for(const [k,v] of Object.entries(source)){if(/^[a-zA-Z0-9_-]{1,40}$/.test(k)&&Array.isArray(v))out[k]=norm(v)}
+  if(!out.elephant)out.elephant=[];if(!out.bantu)out.bantu=[];
+  return out;
+ }
+ if(o&&Array.isArray(o.data))return{elephant:norm(o.data),bantu:[]};
+ throw Error('Formato JSON não reconhecido.');
+}
+function cleanPrediction(p){
+ if(!p||typeof p!=='object')return null;
+ const estimate=parseMultiplier(p.estimate);
+ if(estimate===null)return null;
+ const actual=p.actual==null?null:parseMultiplier(p.actual);
+ return {createdAt:typeof p.createdAt==='string'?p.createdAt:'',estimate,
+  q1:parseMultiplier(p.q1),q3:parseMultiplier(p.q3),
+  dispersion:Number.isFinite(Number(p.dispersion))?Number(p.dispersion):null,
+  status:['ESTÁVEL','INCERTA','ELEVADA'].includes(p.status)?p.status:'INCERTA',
+  actual,error:actual===null?null:Math.abs(actual-estimate)};
+}
+function persistAll(candidate,logs,pend){
+ try{
+  const payload={platforms:candidate,predictions:logs,pending:pend};
+  const raw=JSON.stringify(payload);localStorage.setItem(KEY,raw);
+  const check=localStorage.getItem(KEY);if(check!==raw)return false;
+  JSON.parse(check);return true;
+ }catch(e){storageReady=false;return false}
+}
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(raw!==null){
+   const saved=JSON.parse(raw);
+   if(saved&&saved.platforms){db=cleanPlatforms(saved.platforms);predictions=Array.isArray(saved.predictions)?saved.predictions.map(cleanPrediction).filter(Boolean):[];pending=cleanPrediction(saved.pending);return}
+   db=cleanPlatforms(saved);return;
+  }
+ }catch(e){storageReady=false;return}
+ // Copia os dados antigos para a chave V7 sem apagar nem alterar a chave V6.9.
+ const candidates=[OLD_KEY,...LEGACY];
+ for(const key of candidates){
+  try{const raw=localStorage.getItem(key);if(raw===null)continue;const value=cleanPlatforms(JSON.parse(raw));
+   if(Object.values(value).some(a=>a.length)){db=value;migrated=true;return}
+  }catch(e){}
+ }
+}
+function commit(candidate,logs=predictions,pend=pending){
+ if(!persistAll(candidate,logs,pend))return false;
+ db=candidate;predictions=logs;pending=pend;return true;
+}
+function quantile(a,p){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),pos=(s.length-1)*p,lo=Math.floor(pos),hi=Math.ceil(pos);return s[lo]+(s[hi]-s[lo])*(pos-lo)}
+function mean(a){return a.reduce((s,x)=>s+x,0)/a.length}
+function fmt(x){return x==null||!Number.isFinite(x)?'—':x.toFixed(2)+'x'}
+function pct(x){return x==null||!Number.isFinite(x)?'—':(100*x).toFixed(1)+'%'}
+function makeEstimate(values){
+ if(values.length<20)return null;
+ const recent=values.slice(-20),m=quantile(recent,.5),q1=quantile(recent,.25),q3=quantile(recent,.75);
+ const ratio=(q3-q1)/Math.max(m,.01);
+ const status=ratio<=.5?'ESTÁVEL':ratio<=1?'INCERTA':'ELEVADA';
+ return {createdAt:new Date().toISOString(),estimate:Math.round(m*100)/100,q1:Math.round(q1*100)/100,q3:Math.round(q3*100)/100,dispersion:ratio,status,actual:null,error:null};
+}
+function render(){
+ const a=db.elephant||[],n=a.length,avg=n?mean(a):null,med=n?quantile(a,.5):null,min=n?Math.min(...a):null,max=n?Math.max(...a):null;
+ const bands=[a.filter(x=>x<2).length,a.filter(x=>x>=2&&x<3).length,a.filter(x=>x>=3&&x<5).length,a.filter(x=>x>=5&&x<10).length,a.filter(x=>x>=10).length];
+ const labels=['Abaixo de 2x','2x a <3x','3x a <5x','5x a <10x','10x ou mais'];
+ $('summary').innerHTML=[['Total de rondas',n],['Média',fmt(avg)],['Mediana',fmt(med)],['Mínimo',fmt(min)],['Máximo',fmt(max)],['Frequência 2x+',pct(n?a.filter(x=>x>=2).length/n:null)]].map(([k,v])=>`<div class="metric"><span>${k}</span><b>${v}</b></div>`).join('');
+ $('distribution').innerHTML='<table><thead><tr><th>Faixa</th><th>Rondas</th><th>Percentagem</th></tr></thead><tbody>'+bands.map((v,i)=>`<tr><td>${labels[i]}</td><td>${v}</td><td>${pct(n?v/n:null)}</td></tr>`).join('')+'</tbody></table>';
+
+ const rows=[];
+ for(let i=20;i<n;i++){
+  const prev=a.slice(i-20,i),actual=a[i],m=quantile(prev,.5),avgPrev=mean(prev),last=prev[19],q1=quantile(prev,.25),q3=quantile(prev,.75);
+  rows.push({round:i+1,m,avgPrev,last,actual,error:Math.abs(actual-m),inside:actual>=q1&&actual<=q3});
+ }
+ const medErrors=rows.map(r=>r.error),meanErrors=rows.map(r=>Math.abs(r.actual-r.avgPrev)),lastErrors=rows.map(r=>Math.abs(r.actual-r.last));
+ const coverage=rows.length?rows.filter(r=>r.inside).length/rows.length:null;
+ $('evaluation').innerHTML=[['Testes históricos',rows.length],['Cobertura P25–P75',pct(coverage)],['Erro médio da mediana',fmt(medErrors.length?mean(medErrors):null)],['Erro médio da média',fmt(meanErrors.length?mean(meanErrors):null)],['Erro médio da última ronda',fmt(lastErrors.length?mean(lastErrors):null)]].map(([k,v])=>`<div class="metric"><span>${k}</span><b>${v}</b></div>`).join('');
+ $('evalNote').textContent=rows.length?'Cada teste usa exclusivamente as 20 rondas anteriores. A cobertura histórica observada foi '+pct(coverage)+'.':'Ainda não há 21 rondas; são necessárias 20 rondas anteriores e uma ronda posterior para iniciar os testes.';
+ $('tests').innerHTML=rows.slice(-20).reverse().map(r=>`<tr><td>#${r.round}</td><td>${fmt(r.m)}</td><td>${fmt(r.avgPrev)}</td><td>${fmt(r.last)}</td><td>${fmt(r.actual)}</td><td>${fmt(r.error)}</td><td class="${r.inside?'good':'warn'}">${r.inside?'Sim':'Não'}</td></tr>`).join('')||'<tr><td colspan="7">Ainda não existem rondas suficientes.</td></tr>';
+
+ const current=makeEstimate(a);
+ if(current){
+  $('nextEstimate').innerHTML=`<div class="main-estimate"><div class="caption">ESTIMATIVA CENTRAL EXPERIMENTAL</div><div class="value">${fmt(current.estimate)}</div><div class="status ${current.status==='ESTÁVEL'?'good':current.status==='INCERTA'?'warn':'bad'}">DISPERSÃO ${current.status}</div></div><div class="muted">Referência calculada com as últimas 20 rondas. Intervalo histórico P25–P75: ${fmt(current.q1)} a ${fmt(current.q3)}.</div>`;
+  $('riskNote').textContent='A estimativa é uma referência estatística experimental, não uma garantia nem uma probabilidade real da próxima ronda.';
+ }else{$('nextEstimate').innerHTML='';$('riskNote').textContent='São necessárias pelo menos 20 rondas. Registos disponíveis: '+n+'.'}
+
+ const evaluated=predictions.filter(p=>p.actual!==null),errors=evaluated.map(p=>p.error);
+ $('predictionSummary').innerHTML=[['Estimativas avaliadas',evaluated.length],['Erro médio absoluto',fmt(errors.length?mean(errors):null)],['Dentro do intervalo P25–P75',pct(evaluated.length?evaluated.filter(p=>p.actual>=p.q1&&p.actual<=p.q3).length/evaluated.length:null)]].map(([k,v])=>`<div class="metric"><span>${k}</span><b>${v}</b></div>`).join('');
+ $('predictionRows').innerHTML=evaluated.slice(-20).reverse().map(p=>`<tr><td>${p.createdAt?new Date(p.createdAt).toLocaleString():'—'}</td><td>${fmt(p.estimate)}</td><td>${fmt(p.actual)}</td><td>${fmt(p.error)}</td><td>${p.status}</td></tr>`).join('')||'<tr><td colspan="5">Ainda não há estimativas avaliadas. A próxima ronda registada poderá avaliar a primeira estimativa guardada.</td></tr>';
+ $('pendingNote').textContent=pending?'Estimativa pendente guardada: '+fmt(pending.estimate)+'. Regista o próximo resultado apenas depois de a ronda terminar.':'Ainda não existe estimativa pendente. São necessárias 20 rondas para criar uma.';
+ $('history').innerHTML=a.slice().reverse().slice(0,30).map(x=>`<span class="chip">${fmt(x)}</span>`).join('')||'<span class="muted">Sem registos.</span>';
+ $('chartNote').textContent=`A mostrar ${Math.min(n,100)} de ${n} rondas. Maior valor: ${fmt(max)}.`;draw(a.slice(-100));
+}
+function draw(a){
+ const c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#293a52';ctx.lineWidth=1;
+ for(let i=1;i<=4;i++){let y=h-i*h/5;ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-12,y);ctx.stroke()}
+ if(!a.length){ctx.fillStyle='#a9b8ca';ctx.fillText('Sem dados para apresentar',35,35);return}
+ const max=Math.max(2,...a)*1.08;ctx.strokeStyle='#70b7ff';ctx.lineWidth=3;ctx.beginPath();
+ a.forEach((v,i)=>{const x=35+(w-55)*(a.length===1?.5:i/(a.length-1)),y=h-18-(h-35)*(v/max);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+ a.forEach((v,i)=>{const x=35+(w-55)*(a.length===1?.5:i/(a.length-1)),y=h-18-(h-35)*(v/max);ctx.fillStyle='#54d6a0';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill()});
+}
+function message(t,kind=''){$('msg').textContent=t;$('msg').className='notice '+kind}
+$('add').onclick=()=>{
+ const v=parseMultiplier($('mult').value);
+ if(v===null){message('Introduz um número válido entre 1 e 1.000.000.','warn');return}
+ const candidate={...db,elephant:[...(db.elephant||[]),v]};
+ const logs=predictions.map(p=>({...p}));
+ let nextPending=pending?{...pending}:makeEstimate(db.elephant||[]);
+ if(nextPending){nextPending.actual=v;nextPending.error=Math.abs(v-nextPending.estimate);logs.push(nextPending)}
+ const newPending=makeEstimate(candidate.elephant);
+ if(!commit(candidate,logs,newPending)){message('Falha ao guardar. Os dados anteriores foram mantidos.','bad');return}
+ $('mult').value='';message(nextPending?'Ronda registada. A estimativa anterior foi avaliada e a nova estimativa foi guardada.':'Ronda registada. Ainda são necessárias 20 rondas para criar uma estimativa.','good');render();
+};
+$('clear').onclick=()=>{$('mult').value='';message('Campo limpo.')};
+$('undo').onclick=()=>{
+ if(!db.elephant.length){message('Não existem rondas para anular.','warn');return}
+ if(!confirm('Anular a última ronda da Elephant Bet e reabrir a avaliação correspondente?'))return;
+ const candidate={...db,elephant:db.elephant.slice(0,-1)},logs=predictions.map(p=>({...p}));
+ if(logs.length&&logs[logs.length-1].actual!==null)logs.pop();
+ const newPending=makeEstimate(candidate.elephant);
+ if(!commit(candidate,logs,newPending)){message('Falha ao guardar. O histórico anterior foi mantido.','bad');return}
+ message('Última ronda anulada. A estimativa pendente foi recalculada.','good');render();
+};
+function backupObj(){return{app:'AVIATOR INTELLIGENCE AI',version:'7.0',exportedAt:new Date().toISOString(),platforms:db,predictions,pending}}
+$('prepare').onclick=()=>{$('backup').value=JSON.stringify(backupObj(),null,2);$('backupMsg').textContent='Cópia V7.0 preparada, incluindo histórico e estimativas.'};
+$('copy').onclick=async()=>{if(!$('backup').value.trim())$('prepare').click();try{await navigator.clipboard.writeText($('backup').value);$('backupMsg').textContent='Dados copiados. Guarda o JSON num local seguro.'}catch(e){$('backup').focus();$('backup').select();$('backupMsg').textContent='Seleciona e copia manualmente o texto JSON.'}};
+function importObject(obj){
+ const candidate=cleanPlatforms(obj),logs=Array.isArray(obj&&obj.predictions)?obj.predictions.map(cleanPrediction).filter(Boolean):[];
+ const pend=cleanPrediction(obj&&obj.pending),count=Object.values(candidate).reduce((s,a)=>s+a.length,0);
+ if(!confirm('A cópia contém '+count+' rondas e '+logs.length+' registos de estimativas. A importação vai substituir os dados V7.0 atuais. Continuar?'))return;
+ if(!commit(candidate,logs,pend)){$('backupMsg').textContent='Falha ao guardar. Os dados atuais foram mantidos.';return}
+ render();$('backup').value=JSON.stringify(backupObj(),null,2);$('backupMsg').textContent='Importação concluída e verificada.';
+}
+$('importText').onclick=()=>{try{importObject(JSON.parse($('backup').value))}catch(e){$('backupMsg').textContent='Erro: '+e.message}};
+$('choose').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{importObject(JSON.parse(await f.text()))}catch(err){$('backupMsg').textContent='Erro ao ler JSON: '+err.message}e.target.value=''};
+try{
+ load();
+ if(!storageReady){message('Não foi possível aceder ao armazenamento local. Não registes novas rondas até confirmares o armazenamento.','bad')}
+ else{
+  if(migrated){
+   if(!persistAll(db,[],null))message('Os dados antigos foram lidos, mas não foi possível criar o armazenamento V7. Exporta uma cópia e verifica o espaço disponível.','bad');
+   else message('Histórico copiado para o armazenamento próprio V7.0. A chave original V6.9 não foi alterada. Prepara uma nova cópia de segurança.','good');
+  }else if(!localStorage.getItem(KEY)){persistAll(db,predictions,pending);message('V7.0 iniciada. Os dados estão guardados no armazenamento próprio desta versão.','good')}
+  else message('Dados V7.0 carregados. Confirma a cópia JSON regularmente.','good');
+ }
+ // Cria uma estimativa pendente inicial apenas se ainda não existir.
+ if(!pending&&db.elephant.length>=20){
+  const p=makeEstimate(db.elephant);
+  if(persistAll(db,predictions,p)){pending=p}
+ }
+ render();
+}catch(e){message('Não foi possível carregar os dados: '+e.message,'bad')}
+})();
+</script>
+</body></html>
