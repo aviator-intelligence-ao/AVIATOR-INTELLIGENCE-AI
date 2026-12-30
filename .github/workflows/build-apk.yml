@@ -24,8 +24,39 @@ jobs:
 
       - name: Extrair projeto Android
         run: |
-          mkdir android-source
+          mkdir -p android-source
           unzip -q AVIATOR_INTELLIGENCE_AI_V8_ANDROID_SOURCE.zip -d android-source
+
+      - name: Verificar estrutura do projeto
+        working-directory: android-source/AVIATOR_V8_ANDROID
+        run: |
+          echo "A verificar ficheiros Android..."
+          test -f app/build.gradle
+          test -f settings.gradle
+          echo "Estrutura encontrada."
+
+      - name: Corrigir configuração NDK
+        working-directory: android-source/AVIATOR_V8_ANDROID
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("app/build.gradle")
+          s = p.read_text()
+
+          s2 = re.sub(
+              r'(?m)^[ \t]*ndk\s*\{[^}]*\}[ \t]*\n?',
+              '',
+              s
+          )
+
+          if s2 == s:
+              raise SystemExit("Bloco NDK não encontrado. Verificar build.gradle.")
+
+          p.write_text(s2)
+          print("Configuração NDK removida para permitir a compilação.")
+          PY
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -41,3 +72,4 @@ jobs:
         with:
           name: AVIATOR-INTELLIGENCE-AI-V8-APK
           path: android-source/AVIATOR_V8_ANDROID/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
